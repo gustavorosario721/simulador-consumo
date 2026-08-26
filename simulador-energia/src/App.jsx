@@ -1,36 +1,6 @@
 import { useState } from 'react';
 import './App.css';
 
-function calcularConsumo(evento) {
-  evento.preventDefault();
-  if (
-    nome.trim() === '' || equipamento.trim() === '' ||
-    potencia === '' || horasDia === '' ||
-    diasMes === '' || tarifa === ''
-  ) {
-    setMensagem('Preencha todos os campos.');
-    setConsumo(null);
-    setCusto(null);
-    return;
-  }
-  if (consumoCalculado <= 30) {
-    setClassificacao('Consumo baixo');
-  } else if (consumoCalculado <= 100) {
-    setClassificacao('Consumo moderado');
-  } else {
-    setClassificacao('Consumo elevado');
-  }
-
-  const potenciaNumero = Number(potencia);
-  const horasNumero = Number(horasDia);
-  const diasNumero = Number(diasMes);
-  const tarifaNumero = Number(tarifa);
-  const consumoCalculado =
-    (potenciaNumero * horasNumero * diasNumero) / 1000;
-  const custoCalculado = consumoCalculado * tarifaNumero;
-  setConsumo(consumoCalculado);
-  setCusto(custoCalculado);
-}
 
 function App() {
   const [nome, setNome] = useState('');
@@ -43,6 +13,56 @@ function App() {
   const [custo, setCusto] = useState(null);
   const [classificacao, setClassificacao] = useState('');
   const [mensagem, setMensagem] = useState('')
+
+  function calcularConsumo(evento) {
+    evento.preventDefault();
+    if (
+      nome.trim() === '' || equipamento.trim() === '' ||
+      potencia === '' || horasDia === '' ||
+      diasMes === '' || tarifa === ''
+    ) {
+      setMensagem('Preencha todos os campos.');
+      setConsumo(null);
+      setCusto(null);
+      return;
+    }
+    if (
+      Number(potencia) <= 0 ||
+      Number(horasDia) <= 0 || Number(horasDia) > 24 ||
+      Number(diasMes) <= 0 || Number(diasMes) > 31 ||
+      Number(tarifa) <= 0
+    ) {
+      setMensagem('Verifique os valores informados.');
+      setConsumo(null);
+      setCusto(null);
+      return;
+    }
+    setMensagem('');
+    if (consumoCalculado <= 30) {
+      setClassificacao('Consumo baixo');
+    } else if (consumoCalculado <= 100) {
+      setClassificacao('Consumo moderado');
+    } else {
+      setClassificacao('Consumo elevado');
+    }
+
+    const potenciaNumero = Number(potencia);
+    const horasNumero = Number(horasDia);
+    const diasNumero = Number(diasMes);
+    const tarifaNumero = Number(tarifa);
+    const consumoCalculado =
+      (potenciaNumero * horasNumero * diasNumero) / 1000;
+    const custoCalculado = consumoCalculado * tarifaNumero;
+    setConsumo(consumoCalculado);
+    setCusto(custoCalculado);
+  }
+
+  function limparFormulario() {
+    setNome(''); setEquipamento(''); setPotencia('');
+    setHorasDia(''); setDiasMes(''); setTarifa('');
+    setConsumo(null); setCusto(null);
+    setClassificacao(''); setMensagem('');
+  }
 
   return (
     <main>
@@ -100,7 +120,25 @@ function App() {
             onChange={(evento) => setTarifa(evento.target.value)} />
         </div>
         <button type="submit">Calcular consumo</button>
+        <button type="button" onClick={limparFormulario}>
+          Limpar
+        </button>
       </form>
+      {mensagem && (
+        <p className="mensagem-erro">{mensagem}</p>
+      )}
+      {consumo !== null && (
+        <section className="resultado">
+          <h2>Resultado da simulação</h2>
+          <p><strong>Usuário:</strong> {nome}</p>
+          <p><strong>Equipamento:</strong> {equipamento}</p>
+          <p><strong>Consumo mensal:</strong> {consumo.toFixed(2)} kWh</p>
+          <p><strong>Custo estimado:</strong> {custo.toLocaleString('pt-BR', {
+            style: 'currency', currency: 'BRL'
+          })}</p>
+          <p><strong>Classificação:</strong> {classificacao}</p>
+        </section>
+      )}
     </main>
   );
 }
